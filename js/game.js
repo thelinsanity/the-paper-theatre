@@ -1347,11 +1347,12 @@
     const px = state.anim.px;
     const py = state.anim.py;
 
-    const dpr = view.portrait ? view.dpr : 1;
+    const dpr = view.dpr || 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (!view.portrait) {
+      ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 720, 0, 0);
       if (state.mode === "title") {
         S.renderTitleScreen(ctx, state, nowSec, px, py);
         if (hasSave) renderTitleDesktopSaved(ctx);
@@ -1519,6 +1520,7 @@
     const wasDrag = drag.moved;
     drag = null; mouseDrag = null;
     if (cancelled || wasDrag) return;
+    if (window.PTAssets && !window.PTAssets.ready) return;
     const p = clientToCoords(ev.clientX, ev.clientY);
     state.pointer.x = p.x; state.pointer.y = p.y;
     const hit = hitTest(p.x, p.y);
@@ -1734,6 +1736,7 @@
   function drawDesktopTitleActs(ctx) {
     if (!ACTS) return;
     const tb = titleButtons();
+    const b = ACTS.titleActsButton(view, tb);
     ACTS.drawTitleActs(ctx, view, tb);
     const best = Math.max(bestTime || 0, ACTS.bestFor(1) || 0);
     if (best > 0) {
